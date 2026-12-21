@@ -180,9 +180,9 @@
 
   const state = {
     mode: 'menu',
-    myId: null,        // 'p1' или 'p2'
+    myId: null,
     code: null,
-    players: {},       // { p1: {...}, p2: {...} }
+    players: {},
     cameraY: 0,
     platforms: [],
     input: { left: false, right: false },
@@ -190,9 +190,10 @@
     conn: null,
     lastSent: 0,
     myName: 'Ты',
-    myVX: 0, myVY: 0, myX: 0.5, myY: 0,
+    myVX: 0, myVY: 0, myX: 0.5, myY: 40,
     myAlive: true,
     myBest: 0,
+    startedAt: 0,
   };
 
   // ===== РАЗМЕР =====
@@ -289,72 +290,6 @@
     },
   };
 
-  function makePeer() {
-    return new Peer(undefined, PEER_OPTS);
-  }
-
-  // ===== СОЗДАТЬ КОМНАТУ (хост = p1) =====
-  document.getElementById('btnCreate').addEventListener('click', () => {
-    errorEl.textContent = '';
-    const peer = makePeer();
-    state.peer = peer;
-
-    peer.on('open', (id) => {
-      // код комнаты — последние 4 цифры id (или случайные 4 цифры)
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      state.code = code;
-      state.myId = 'p1';
-      // храним соответствие code -> peer id локально невозможно, поэтому
-      // используем сам peer id: код = первые 4 символа id
-      // Проще: код — это последние 4 символа peer id (латиница/цифры) — но нужен 4-значный цифровой.
-      // Решение: используем peer id как есть, а код показываем как последние 4 цифры.
-      // Но для надёжности сделаем код = последние 4 символа id и попросим вводить именно их.
-      const shortCode = id.slice(-4).toUpperCase();
-      state.code = shortCode;
-      codeBadge.textContent = `Код комнаты: ${shortCode}`;
-      // запускаем игру сразу как хост, ждём гостя
-      startGame();
-    });
-
-    peer.on('connection', (conn) => {
-      state.conn = conn;
-      setupConn(conn);
-      // когда гость подключился — синхронизируем состояние
-      conn.on('open', () => {
-        // отправим гостю наш старт
-        sendState();
-      });
-    });
-
-    peer.on('error', (err) => {
-      console.error(err);
-      if (err.type === 'peer-unavailable') {
-        errorEl.textContent = 'Комната не найдена. Проверь код.';
-      } else if (err.type === 'unavailable-id') {
-        errorEl.textContent = 'Не удалось создать комнату, попробуй ещё раз.';
-      } else {
-        errorEl.textContent = 'Ошибка соединения: ' + err.type;
-      }
-    });
-  });
-
-  // ===== ВОЙТИ В КОМНАТУ (гость = p2) =====
-  document.getElementById('btnJoin').addEventListener('click', () => {
-    errorEl.textContent = '';
-    const code = codeInput.value.trim().toUpperCase();
-    if (code.length !== 4) {
-      errorEl.textContent = 'Введи код из 4 символов';
-      return;
-    }
-    // Ищем peer по id, заканчивающемуся на code. PeerJS не умеет искать по суффиксу.
-    // Поэтому: хост регистрируется с id = "vj-" + code (детерминированно).
-    // Переделаем: при создании комнаты зададим peer id = "vj-" + code.
-    // Сейчас в btnCreate мы не задавали id — исправим ниже (см. createRoomWithCode).
-    errorEl.textContent = 'Сейчас попробуем...';
-    // Заглушка — реальная логика ниже в переписанном create/join.
-  });
-
-  // ===== ПЕРЕПИСАННАЯ ЛОГИКА КОМНАТ С ДЕТЕРМИНИРОВАННЫМ ID =====
   function createRoom() {
     errorEl.textContent = '';
     let code = String(Math.floor(1000 + Math.random() * 9000));
@@ -378,7 +313,6 @@
     peer.on('error', (err) => {
       console.error(err);
       if (err.type === 'unavailable-id') {
-        // код занят — пробуем другой
         createRoom();
       } else {
         errorEl.textContent = 'Ошибка: ' + err.type;
@@ -399,7 +333,6 @@
       state.conn = conn;
       setupConn(conn);
       conn.on('open', () => {
-        // отправляем своё имя
         conn.send({ type: 'hello', name: state.myName });
         startGame();
       });
@@ -418,9 +351,8 @@
   function setupConn(conn) {
     conn.on('data', (data) => {
       if (!data || typeof data !== 'object') return;
+      const oppId = state.myId === 'p1' ? 'p2' : 'p1';
       if (data.type === 'state') {
-        // обновляем данные соперника
-        const oppId = state.myId === 'p1' ? 'p2' : 'p1';
         state.players[oppId] = {
           id: oppId,
           name: data.name || state.players[oppId]?.name || 'Соперник',
@@ -428,21 +360,11 @@
           score: data.score, alive: data.alive,
           best: data.best || 0,
         };
-        // гарантируем, что свой игрок тоже в players
-        if (!state.players[state.myId]) {
-          state.players[state.myId] = {
-            id: state.myId, name: state.myName,
-            x: state.myX, y: state.myY,
-            score: Math.floor(state.myY / 10), alive: state.myAlive,
-            best: state.myBest,
-          };
-        }
       } else if (data.type === 'hello') {
-        const oppId = state.myId === 'p1' ? 'p2' : 'p1';
         if (!state.players[oppId]) {
           state.players[oppId] = {
             id: oppId, name: data.name || 'Соперник',
-            x: 0.5, y: 0, score: 0, alive: true, best: 0,
+            x: 0.5, y: 40, score: 0, alive: true, best: 0,
           };
         } else {
           state.players[oppId].name = data.name || state.players[oppId].name;
@@ -477,6 +399,7 @@
     codeBadge.style.display = 'block';
     if (state.code) codeBadge.textContent = `Код комнаты: ${state.code}`;
     state.mode = 'playing';
+    state.startedAt = performance.now();
     resetMyPlayer();
     generatePlatforms();
     state.cameraY = 0;
@@ -485,14 +408,16 @@
 
   function resetMyPlayer() {
     state.myAlive = true;
-    state.myX = 0.5; state.myY = 0;
-    state.myVX = 0; state.myVY = 0;
+    state.myX = 0.5;
+    state.myY = 40;
+    state.myVX = 0;
+    state.myVY = -6;
     state.cameraY = 0;
   }
 
   function generatePlatforms() {
     state.platforms = [];
-    state.platforms.push({ x: 0.5, y: 0, w: 0.3, broken: false, used: false });
+    state.platforms.push({ x: 0.5, y: 0, w: 0.42, broken: false, used: false, safe: true });
     let y = 90;
     while (y < 4000) {
       state.platforms.push({
@@ -572,7 +497,9 @@
     const targetCam = Math.max(0, state.myY - H * 0.35);
     state.cameraY += (targetCam - state.cameraY) * 0.1;
 
-    if (state.myY < state.cameraY - H * 0.2) {
+    // защита от мгновенной смерти в первые 600 мс
+    const safeTime = performance.now() - state.startedAt < 600;
+    if (!safeTime && state.myY < state.cameraY - H * 0.35) {
       state.myAlive = false;
       soundFall();
       onFall();
@@ -599,14 +526,12 @@
       localStorage.setItem(STORAGE.best, String(score));
     }
 
-    // обновляем себя в players
     state.players[state.myId] = {
       id: state.myId, name: state.myName,
       x: state.myX, y: state.myY, score, alive: state.myAlive,
       best: state.myBest,
     };
 
-    // отправляем состояние сопернику
     const t = performance.now();
     if (state.conn && state.conn.open && t - state.lastSent > 50) {
       state.lastSent = t;
@@ -615,7 +540,7 @@
   }
 
   function onFall() {
-    const score = Math.floor(state.myY / 10);
+    const score = Math.max(0, Math.floor(state.myY / 10));
     const oppId = state.myId === 'p1' ? 'p2' : 'p1';
     const opp = state.players[oppId];
     overlayTitle.textContent = 'Ой! Ты упал';
@@ -740,7 +665,7 @@
       alive: state.myAlive,
     }, true);
 
-    const myScore = Math.floor(state.myY / 10);
+    const myScore = Math.max(0, Math.floor(state.myY / 10));
     const p1 = state.myId === 'p1'
       ? { name: state.myName, score: myScore, best: state.myBest }
       : (state.players.p1 || { name: 'Игрок 1', score: 0, best: 0 });
@@ -749,10 +674,10 @@
       : (state.players.p2 || { name: 'Игрок 2', score: 0, best: 0 });
 
     document.getElementById('nameP1').textContent = p1.name;
-    document.getElementById('scoreP1').textContent = p1.score;
+    document.getElementById('scoreP1').textContent = Math.max(0, p1.score);
     document.getElementById('bestP1').textContent = p1.best ? `🏆${p1.best}` : '';
     document.getElementById('nameP2').textContent = p2.name;
-    document.getElementById('scoreP2').textContent = p2.score;
+    document.getElementById('scoreP2').textContent = Math.max(0, p2.score);
     document.getElementById('bestP2').textContent = p2.best ? `🏆${p2.best}` : '';
 
     document.getElementById('cardP1').classList.toggle('me', state.myId === 'p1');
@@ -767,7 +692,7 @@
     requestAnimationFrame(loop);
   }
 
-  // ===== КНОПКИ (переписанные) =====
+  // ===== КНОПКИ =====
   document.getElementById('btnCreate').addEventListener('click', () => {
     errorEl.textContent = '';
     createRoom();
@@ -785,6 +710,7 @@
 
   document.getElementById('btnRestart').addEventListener('click', () => {
     overlay.style.display = 'none';
+    state.startedAt = performance.now();
     resetMyPlayer();
     generatePlatforms();
     if (state.conn && state.conn.open) {
