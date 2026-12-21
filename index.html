@@ -14,7 +14,6 @@
     touch-action: none; user-select: none; -webkit-user-select: none;
   }
   #app { width: 100%; height: 100%; position: relative; }
-
   #menu {
     position: absolute; inset: 0; z-index: 10;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -22,7 +21,7 @@
     background: rgba(255,255,255,0.78); backdrop-filter: blur(10px);
     overflow-y: auto;
   }
-  #menu h1 { font-size: 30px; color: #6b4fa0; text-align: center; letter-spacing: -0.5px; }
+  #menu h1 { font-size: 30px; color: #6b4fa0; text-align: center; }
   #menu p { color: #7a6a99; text-align: center; max-width: 320px; font-size: 14px; line-height: 1.45; }
   .btn {
     padding: 14px 26px; border-radius: 999px; border: none; cursor: pointer;
@@ -37,12 +36,10 @@
   .row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
   input[type=text] {
     padding: 12px 16px; border-radius: 999px; border: 2px solid #ddd6fe;
-    font-size: 16px; text-align: center; outline: none; width: 170px;
-    background: #fff;
+    font-size: 16px; text-align: center; outline: none; width: 170px; background: #fff;
   }
   input[type=text]:focus { border-color: #a78bfa; }
   #error { color: #e11d48; font-size: 13px; min-height: 18px; text-align: center; }
-
   #photoBox {
     display: flex; align-items: center; gap: 10px;
     background: #fff; padding: 10px 14px; border-radius: 18px;
@@ -54,9 +51,7 @@
   }
   #photoPreview.empty { display: flex; align-items: center; justify-content: center; font-size: 22px; }
   #photoLabel { font-size: 13px; color: #7a6a99; max-width: 110px; line-height: 1.3; }
-
   canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-
   #hud {
     position: absolute; top: 12px; left: 0; right: 0;
     display: none; justify-content: space-between; align-items: flex-start;
@@ -68,23 +63,19 @@
     padding: 7px 12px; font-size: 13px; font-weight: 600;
     color: #6b4fa0; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     backdrop-filter: blur(6px);
-    display: flex; align-items: center; gap: 6px;
-    white-space: nowrap;
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
   }
   .score-card.me { border: 2px solid #a78bfa; }
   .score-card .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
   .score-card .dot.p1 { background: #a78bfa; }
   .score-card .dot.p2 { background: #f472b6; }
   .score-card .best { font-size: 11px; color: #a78bfa; font-weight: 500; }
-
   #codeBadge {
     position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
     background: rgba(255,255,255,0.85); padding: 6px 14px; border-radius: 999px;
     font-size: 12px; color: #7a6a99; z-index: 5; display: none;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06); white-space: nowrap;
   }
-
   #overlay {
     position: absolute; inset: 0; z-index: 9; display: none;
     flex-direction: column; align-items: center; justify-content: center;
@@ -99,18 +90,14 @@
 <body>
 <div id="app">
   <canvas id="game"></canvas>
-
   <div id="hud">
     <div class="score-card" id="cardP1"><span class="dot p1"></span><span id="nameP1">Ты</span>: <span id="scoreP1">0</span><span class="best" id="bestP1"></span></div>
     <div class="score-card" id="cardP2"><span class="dot p2"></span><span id="nameP2">Соперник</span>: <span id="scoreP2">0</span><span class="best" id="bestP2"></span></div>
   </div>
-
   <div id="codeBadge"></div>
-
   <div id="menu">
     <h1>💜 Вася Jump</h1>
     <p>Прыгай по облачкам и поднимайся выше! Играй с женой: создай комнату или введи код.</p>
-
     <div id="photoBox">
       <div id="photoPreview" class="empty">👶</div>
       <div>
@@ -119,9 +106,7 @@
         <div id="photoLabel">Фото для персонажа (необязательно)</div>
       </div>
     </div>
-
     <input type="text" id="nameInput" placeholder="Твоё имя" maxlength="12" value="">
-
     <button class="btn" id="btnCreate">Создать комнату</button>
     <div class="row">
       <input type="text" id="codeInput" placeholder="Код (4 цифры)" maxlength="4" inputmode="numeric">
@@ -132,7 +117,6 @@
       ⚠️ Если соединение не устанавливается — проверьте, что у обоих включён интернет и отключён VPN.
     </div>
   </div>
-
   <div id="overlay">
     <h2 id="overlayTitle">Игра окончена</h2>
     <div class="big" id="overlayScore"></div>
@@ -143,20 +127,9 @@
 
 <script>
 (() => {
-  // ===== КОНФИГ =====
-  const COLORS = {
-    p1: '#a78bfa',
-    p2: '#f472b6',
-    platform: '#b9f3d8',
-    platformBroken: '#f9a8d4',
-  };
-  const STORAGE = {
-    name: 'vasya_jump_name',
-    photo: 'vasya_jump_photo',
-    best: 'vasya_jump_best',
-  };
+  const COLORS = { p1:'#a78bfa', p2:'#f472b6', platform:'#b9f3d8', platformBroken:'#f9a8d4' };
+  const STORAGE = { name:'vasya_jump_name', photo:'vasya_jump_photo', best:'vasya_jump_best' };
 
-  // ===== DOM =====
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const menu = document.getElementById('menu');
@@ -173,50 +146,35 @@
   const photoLabel = document.getElementById('photoLabel');
   const codeBadge = document.getElementById('codeBadge');
 
-  // ===== СОСТОЯНИЕ =====
   let W = 0, H = 0, DPR = 1;
   let photoImage = null;
   let audioCtx = null;
 
   const state = {
-    mode: 'menu',
-    myId: null,
-    code: null,
-    players: {},
-    cameraY: 0,
-    platforms: [],
-    input: { left: false, right: false },
-    peer: null,
-    conn: null,
-    lastSent: 0,
+    mode: 'menu', myId: null, code: null, players: {},
+    cameraY: 0, platforms: [],
+    input: { left:false, right:false },
+    peer: null, conn: null, lastSent: 0,
     myName: 'Ты',
-    myVX: 0, myVY: 0, myX: 0.5, myY: 40,
-    myAlive: true,
-    myBest: 0,
-    startedAt: 0,
+    myVX: 0, myVY: 0, myX: 0.5, myY: 0,
+    myAlive: true, myBest: 0, startedAt: 0,
   };
 
-  // ===== РАЗМЕР =====
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = W * DPR;
-    canvas.height = H * DPR;
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', resize);
   resize();
 
-  // ===== ЗВУК =====
-  function beep(freq, dur = 0.08, type = 'sine', vol = 0.06) {
+  function beep(freq, dur=0.08, type='sine', vol=0.06) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = type; o.frequency.value = freq; g.gain.value = vol;
       o.connect(g); g.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
@@ -227,14 +185,13 @@
   }
   const soundJump = () => beep(520, 0.09, 'sine', 0.07);
   const soundBreak = () => beep(240, 0.12, 'triangle', 0.06);
-  const soundFall = () => { beep(300, 0.15, 'sawtooth', 0.05); setTimeout(() => beep(180, 0.25, 'sawtooth', 0.05), 120); };
+  const soundFall = () => { beep(300, 0.15, 'sawtooth', 0.05); setTimeout(()=>beep(180,0.25,'sawtooth',0.05),120); };
 
-  // ===== ФОТО =====
   function loadSavedPhoto() {
     const saved = localStorage.getItem(STORAGE.photo);
     if (saved) setPhoto(saved, false);
   }
-  function setPhoto(dataUrl, save = true) {
+  function setPhoto(dataUrl, save=true) {
     const img = new Image();
     img.onload = () => {
       photoImage = img;
@@ -249,8 +206,7 @@
     img.src = dataUrl;
   }
   photoInput.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const file = e.target.files?.[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
@@ -261,7 +217,7 @@
         const cx = c.getContext('2d');
         const scale = Math.max(size / img.width, size / img.height);
         const w = img.width * scale, h = img.height * scale;
-        cx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        cx.drawImage(img, (size-w)/2, (size-h)/2, w, h);
         setPhoto(c.toDataURL('image/jpeg', 0.85));
       };
       img.src = reader.result;
@@ -278,45 +234,34 @@
   });
   loadSavedPhoto();
 
-  // ===== PEERJS =====
   const PEER_OPTS = {
     debug: 1,
-    config: {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:global.stun.twilio.com:3478' },
-      ],
-    },
+    config: { iceServers: [
+      { urls:'stun:stun.l.google.com:19302' },
+      { urls:'stun:stun1.l.google.com:19302' },
+      { urls:'stun:global.stun.twilio.com:3478' },
+    ] },
   };
 
   function createRoom() {
     errorEl.textContent = '';
-    let code = String(Math.floor(1000 + Math.random() * 9000));
+    const code = String(Math.floor(1000 + Math.random()*9000));
     const peerId = 'vj-' + code;
     const peer = new Peer(peerId, PEER_OPTS);
     state.peer = peer;
-
     peer.on('open', () => {
-      state.code = code;
-      state.myId = 'p1';
+      state.code = code; state.myId = 'p1';
       codeBadge.textContent = `Код комнаты: ${code}`;
       startGame();
     });
-
     peer.on('connection', (conn) => {
-      state.conn = conn;
-      setupConn(conn);
+      state.conn = conn; setupConn(conn);
       conn.on('open', () => sendState());
     });
-
     peer.on('error', (err) => {
       console.error(err);
-      if (err.type === 'unavailable-id') {
-        createRoom();
-      } else {
-        errorEl.textContent = 'Ошибка: ' + err.type;
-      }
+      if (err.type === 'unavailable-id') createRoom();
+      else errorEl.textContent = 'Ошибка: ' + err.type;
     });
   }
 
@@ -324,27 +269,19 @@
     errorEl.textContent = '';
     const peerId = 'vj-' + code;
     const peer = new Peer(undefined, PEER_OPTS);
-    state.peer = peer;
-    state.code = code;
-    state.myId = 'p2';
-
+    state.peer = peer; state.code = code; state.myId = 'p2';
     peer.on('open', () => {
       const conn = peer.connect(peerId, { reliable: true });
-      state.conn = conn;
-      setupConn(conn);
+      state.conn = conn; setupConn(conn);
       conn.on('open', () => {
-        conn.send({ type: 'hello', name: state.myName });
+        conn.send({ type:'hello', name: state.myName });
         startGame();
       });
     });
-
     peer.on('error', (err) => {
       console.error(err);
-      if (err.type === 'peer-unavailable') {
-        errorEl.textContent = 'Комната не найдена. Проверь код.';
-      } else {
-        errorEl.textContent = 'Ошибка: ' + err.type;
-      }
+      if (err.type === 'peer-unavailable') errorEl.textContent = 'Комната не найдена. Проверь код.';
+      else errorEl.textContent = 'Ошибка: ' + err.type;
     });
   }
 
@@ -362,17 +299,13 @@
         };
       } else if (data.type === 'hello') {
         if (!state.players[oppId]) {
-          state.players[oppId] = {
-            id: oppId, name: data.name || 'Соперник',
-            x: 0.5, y: 40, score: 0, alive: true, best: 0,
-          };
+          state.players[oppId] = { id:oppId, name:data.name||'Соперник', x:0.5, y:0, score:0, alive:true, best:0 };
         } else {
           state.players[oppId].name = data.name || state.players[oppId].name;
         }
         sendState();
       } else if (data.type === 'restart') {
-        resetMyPlayer();
-        generatePlatforms();
+        resetMyPlayer(); generatePlatforms();
         overlay.style.display = 'none';
       }
     });
@@ -381,17 +314,13 @@
   function sendState() {
     if (!state.conn || !state.conn.open) return;
     state.conn.send({
-      type: 'state',
-      name: state.myName,
-      x: state.myX,
-      y: state.myY,
-      score: Math.floor(state.myY / 10),
-      alive: state.myAlive,
-      best: state.myBest,
+      type:'state', name: state.myName,
+      x: state.myX, y: state.myY,
+      score: Math.max(0, Math.floor(state.myY / 10)),
+      alive: state.myAlive, best: state.myBest,
     });
   }
 
-  // ===== ИГРА =====
   function startGame() {
     menu.style.display = 'none';
     hud.style.display = 'flex';
@@ -402,53 +331,52 @@
     state.startedAt = performance.now();
     resetMyPlayer();
     generatePlatforms();
-    state.cameraY = 0;
     requestAnimationFrame(loop);
   }
 
+  // ==== НОВАЯ ФИЗИКА: старт на платформе, не падаем сами ====
   function resetMyPlayer() {
     state.myAlive = true;
     state.myX = 0.5;
-    state.myY = 40;
+    state.myY = 0;          // стоим на стартовой платформе (её y=0)
     state.myVX = 0;
-    state.myVY = -6;
+    state.myVY = 0;         // не прыгаем автоматом — ждём ввода
     state.cameraY = 0;
   }
 
   function generatePlatforms() {
     state.platforms = [];
-    state.platforms.push({ x: 0.5, y: 0, w: 0.42, broken: false, used: false, safe: true });
+    // Стартовая платформа — широкая и безопасная, y=0
+    state.platforms.push({ x:0.5, y:0, w:0.45, broken:false, used:false, safe:true });
     let y = 90;
     while (y < 4000) {
       state.platforms.push({
-        x: 0.15 + Math.random() * 0.7,
+        x: 0.15 + Math.random()*0.7,
         y,
-        w: 0.18 + Math.random() * 0.12,
+        w: 0.18 + Math.random()*0.12,
         broken: Math.random() < 0.12,
         used: false,
       });
-      y += 75 + Math.random() * 35;
+      y += 75 + Math.random()*35;
     }
   }
 
-  // ===== ВВОД =====
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = true;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = true;
+    if (e.key==='ArrowLeft'||e.key==='a'||e.key==='A') state.input.left = true;
+    if (e.key==='ArrowRight'||e.key==='d'||e.key==='D') state.input.right = true;
   });
   window.addEventListener('keyup', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = false;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = false;
+    if (e.key==='ArrowLeft'||e.key==='a'||e.key==='A') state.input.left = false;
+    if (e.key==='ArrowRight'||e.key==='d'||e.key==='D') state.input.right = false;
   });
   canvas.addEventListener('pointerdown', (e) => {
     if (state.mode !== 'playing') return;
-    if (e.clientX < W / 2) state.input.left = true; else state.input.right = true;
+    if (e.clientX < W/2) state.input.left = true; else state.input.right = true;
   });
   const clearInput = () => { state.input.left = false; state.input.right = false; };
   window.addEventListener('pointerup', clearInput);
   window.addEventListener('pointercancel', clearInput);
 
-  // ===== ФИЗИКА =====
   const GRAVITY = 0.55;
   const JUMP_V = -13;
   const MOVE_ACC = 0.9;
@@ -457,31 +385,40 @@
   function updateMyPlayer() {
     if (!state.myAlive) return;
 
+    // Горизонтальное движение
     if (state.input.left) state.myVX -= MOVE_ACC;
     if (state.input.right) state.myVX += MOVE_ACC;
     state.myVX *= 0.86;
     state.myVX = Math.max(-MAX_VX, Math.min(MAX_VX, state.myVX));
-
     state.myX += state.myVX / W * 2;
     if (state.myX < 0.06) { state.myX = 0.06; state.myVX = 0; }
     if (state.myX > 0.94) { state.myX = 0.94; state.myVX = 0; }
 
+    // Гравитация
     state.myVY += GRAVITY;
+    const prevY = state.myY;
     state.myY -= state.myVY;
 
+    // Проверка платформ (только при падении вниз)
     if (state.myVY > 0) {
       for (const pl of state.platforms) {
         if (pl.used) continue;
-        if (Math.abs(state.myX - pl.x) < pl.w / 2 + 0.04) {
-          const prevY = state.myY - state.myVY;
+        if (Math.abs(state.myX - pl.x) < pl.w/2 + 0.04) {
           if (prevY >= pl.y && state.myY <= pl.y) {
-            if (pl.broken) { pl.used = true; soundBreak(); }
-            else { state.myY = pl.y; state.myVY = JUMP_V; pl.used = true; soundJump(); }
+            if (pl.broken) {
+              pl.used = true; soundBreak();
+            } else {
+              state.myY = pl.y;
+              state.myVY = JUMP_V;
+              pl.used = true; soundJump();
+            }
+            break;
           }
         }
       }
     }
 
+    // Сброс used
     const now = performance.now();
     for (const pl of state.platforms) {
       if (pl.used && pl.broken) {
@@ -494,33 +431,35 @@
     }
     state.platforms = state.platforms.filter(p => !p.dead);
 
-    const targetCam = Math.max(0, state.myY - H * 0.35);
-    state.cameraY += (targetCam - state.cameraY) * 0.1;
+    // Камера: только поднимаем, когда игрок выше середины экрана
+    const targetCam = Math.max(0, state.myY - H * 0.4);
+    if (targetCam > state.cameraY) {
+      state.cameraY += (targetCam - state.cameraY) * 0.15;
+    }
 
-    // защита от мгновенной смерти в первые 600 мс
-    const safeTime = performance.now() - state.startedAt < 600;
-    if (!safeTime && state.myY < state.cameraY - H * 0.35) {
+    // Смерть: упал ниже нижнего края экрана
+    const screenBottomWorld = state.cameraY - H * 0.15;
+    if (state.myY < screenBottomWorld) {
       state.myAlive = false;
       soundFall();
       onFall();
     }
 
+    // Генерация платформ выше
     const topY = Math.max(...state.platforms.map(p => p.y), 0);
     if (topY < state.myY + 1200) {
-      let y = topY + 75 + Math.random() * 35;
+      let y = topY + 75 + Math.random()*35;
       while (y < state.myY + 1600) {
         state.platforms.push({
-          x: 0.15 + Math.random() * 0.7,
-          y,
-          w: 0.18 + Math.random() * 0.12,
-          broken: Math.random() < 0.12,
-          used: false,
+          x: 0.15 + Math.random()*0.7, y,
+          w: 0.18 + Math.random()*0.12,
+          broken: Math.random() < 0.12, used:false,
         });
-        y += 75 + Math.random() * 35;
+        y += 75 + Math.random()*35;
       }
     }
 
-    const score = Math.floor(state.myY / 10);
+    const score = Math.max(0, Math.floor(state.myY / 10));
     if (score > state.myBest) {
       state.myBest = score;
       localStorage.setItem(STORAGE.best, String(score));
@@ -528,14 +467,12 @@
 
     state.players[state.myId] = {
       id: state.myId, name: state.myName,
-      x: state.myX, y: state.myY, score, alive: state.myAlive,
-      best: state.myBest,
+      x: state.myX, y: state.myY, score, alive: state.myAlive, best: state.myBest,
     };
 
     const t = performance.now();
     if (state.conn && state.conn.open && t - state.lastSent > 50) {
-      state.lastSent = t;
-      sendState();
+      state.lastSent = t; sendState();
     }
   }
 
@@ -551,18 +488,15 @@
     overlay.style.display = 'flex';
   }
 
-  // ===== ОТРИСОВКА =====
   function drawClouds() {
-    ctx.save();
-    ctx.globalAlpha = 0.5;
-    ctx.fillStyle = '#fff';
+    ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff';
     for (let i = 0; i < 8; i++) {
-      const cx = (i * 137 + state.cameraY * 0.1) % (W + 100) - 50;
-      const cy = ((i * 211 - state.cameraY * 0.15) % (H + 100) + H + 100) % (H + 100) - 50;
+      const cx = (i*137 + state.cameraY*0.1) % (W+100) - 50;
+      const cy = ((i*211 - state.cameraY*0.15) % (H+100) + H+100) % (H+100) - 50;
       ctx.beginPath();
-      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-      ctx.arc(cx + 22, cy + 6, 20, 0, Math.PI * 2);
-      ctx.arc(cx - 20, cy + 8, 18, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 26, 0, Math.PI*2);
+      ctx.arc(cx+22, cy+6, 20, 0, Math.PI*2);
+      ctx.arc(cx-20, cy+8, 18, 0, Math.PI*2);
       ctx.fill();
     }
     ctx.restore();
@@ -572,16 +506,15 @@
     const x = pl.x * W;
     const y = H - (pl.y - state.cameraY);
     const w = pl.w * W;
-    if (y < -40 || y > H + 40) return;
+    if (y < -40 || y > H+40) return;
     ctx.save();
     ctx.fillStyle = pl.broken ? COLORS.platformBroken : COLORS.platform;
     ctx.beginPath();
-    const r = Math.min(w / 2, 12);
-    ctx.roundRect(x - w / 2, y - 8, w, 16, r);
+    ctx.roundRect(x - w/2, y - 8, w, 16, Math.min(w/2, 12));
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.beginPath();
-    ctx.roundRect(x - w / 2 + 4, y - 6, w - 8, 5, 3);
+    ctx.roundRect(x - w/2 + 4, y - 6, w - 8, 5, 3);
     ctx.fill();
     ctx.restore();
   }
@@ -589,13 +522,13 @@
   function drawPlayer(p, isMe) {
     const x = p.x * W;
     const y = H - (p.y - state.cameraY);
-    if (y < -60 || y > H + 60) return;
+    if (y < -60 || y > H+60) return;
     const r = Math.min(28, Math.max(20, W * 0.045));
     ctx.save();
     ctx.shadowColor = isMe ? COLORS.p1 : COLORS.p2;
     ctx.shadowBlur = 18;
     ctx.beginPath();
-    ctx.arc(x, y - r, r, 0, Math.PI * 2);
+    ctx.arc(x, y - r, r, 0, Math.PI*2);
     ctx.fillStyle = '#fff';
     ctx.fill();
     ctx.restore();
@@ -603,16 +536,16 @@
     if (photoImage && photoImage.complete) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(x, y - r, r, 0, Math.PI * 2);
+      ctx.arc(x, y - r, r, 0, Math.PI*2);
       ctx.clip();
-      ctx.drawImage(photoImage, x - r, y - 2 * r, r * 2, r * 2);
+      ctx.drawImage(photoImage, x - r, y - 2*r, r*2, r*2);
       ctx.restore();
     } else {
       drawBabyFace(x, y - r, r);
     }
 
     ctx.beginPath();
-    ctx.arc(x, y - r, r, 0, Math.PI * 2);
+    ctx.arc(x, y - r, r, 0, Math.PI*2);
     ctx.lineWidth = 3;
     ctx.strokeStyle = isMe ? COLORS.p1 : COLORS.p2;
     ctx.stroke();
@@ -620,30 +553,29 @@
     ctx.font = '600 12px system-ui';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#6b4fa0';
-    ctx.fillText(p.name || '', x, y - 2 * r - 8);
+    ctx.fillText(p.name || '', x, y - 2*r - 8);
   }
 
   function drawBabyFace(cx, cy, r) {
     ctx.fillStyle = '#fbcfe8';
     ctx.beginPath();
-    ctx.arc(cx - r * 0.5, cy + r * 0.15, r * 0.22, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.5, cy + r * 0.15, r * 0.22, 0, Math.PI * 2);
+    ctx.arc(cx - r*0.5, cy + r*0.15, r*0.22, 0, Math.PI*2);
+    ctx.arc(cx + r*0.5, cy + r*0.15, r*0.22, 0, Math.PI*2);
     ctx.fill();
     ctx.fillStyle = '#2d2a3a';
     ctx.beginPath();
-    ctx.arc(cx - r * 0.3, cy - r * 0.1, r * 0.1, 0, Math.PI * 2);
-    ctx.arc(cx + r * 0.3, cy - r * 0.1, r * 0.1, 0, Math.PI * 2);
+    ctx.arc(cx - r*0.3, cy - r*0.1, r*0.1, 0, Math.PI*2);
+    ctx.arc(cx + r*0.3, cy - r*0.1, r*0.1, 0, Math.PI*2);
     ctx.fill();
-    ctx.strokeStyle = '#2d2a3a';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#2d2a3a'; ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx - r * 0.45, cy - r * 0.28);
-    ctx.lineTo(cx - r * 0.2, cy - r * 0.22);
-    ctx.moveTo(cx + r * 0.45, cy - r * 0.28);
-    ctx.lineTo(cx + r * 0.2, cy - r * 0.22);
+    ctx.moveTo(cx - r*0.45, cy - r*0.28);
+    ctx.lineTo(cx - r*0.2, cy - r*0.22);
+    ctx.moveTo(cx + r*0.45, cy - r*0.28);
+    ctx.lineTo(cx + r*0.2, cy - r*0.22);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx, cy + r * 0.35, r * 0.18, 0, Math.PI);
+    ctx.arc(cx, cy + r*0.35, r*0.18, 0, Math.PI);
     ctx.stroke();
   }
 
@@ -657,21 +589,19 @@
     if (opp && opp.alive) drawPlayer(opp, false);
 
     drawPlayer({
-      id: state.myId,
-      name: state.myName,
-      x: state.myX,
-      y: state.myY,
-      score: Math.floor(state.myY / 10),
+      id: state.myId, name: state.myName,
+      x: state.myX, y: state.myY,
+      score: Math.max(0, Math.floor(state.myY / 10)),
       alive: state.myAlive,
     }, true);
 
     const myScore = Math.max(0, Math.floor(state.myY / 10));
     const p1 = state.myId === 'p1'
       ? { name: state.myName, score: myScore, best: state.myBest }
-      : (state.players.p1 || { name: 'Игрок 1', score: 0, best: 0 });
+      : (state.players.p1 || { name:'Игрок 1', score:0, best:0 });
     const p2 = state.myId === 'p2'
       ? { name: state.myName, score: myScore, best: state.myBest }
-      : (state.players.p2 || { name: 'Игрок 2', score: 0, best: 0 });
+      : (state.players.p2 || { name:'Игрок 2', score:0, best:0 });
 
     document.getElementById('nameP1').textContent = p1.name;
     document.getElementById('scoreP1').textContent = Math.max(0, p1.score);
@@ -684,7 +614,6 @@
     document.getElementById('cardP2').classList.toggle('me', state.myId === 'p2');
   }
 
-  // ===== ЦИКЛ =====
   function loop() {
     if (state.mode !== 'playing') return;
     updateMyPlayer();
@@ -692,30 +621,22 @@
     requestAnimationFrame(loop);
   }
 
-  // ===== КНОПКИ =====
   document.getElementById('btnCreate').addEventListener('click', () => {
-    errorEl.textContent = '';
-    createRoom();
+    errorEl.textContent = ''; createRoom();
   });
 
   document.getElementById('btnJoin').addEventListener('click', () => {
     errorEl.textContent = '';
     const code = codeInput.value.trim().toUpperCase();
-    if (code.length !== 4) {
-      errorEl.textContent = 'Введи код из 4 символов';
-      return;
-    }
+    if (code.length !== 4) { errorEl.textContent = 'Введи код из 4 символов'; return; }
     joinRoom(code);
   });
 
   document.getElementById('btnRestart').addEventListener('click', () => {
     overlay.style.display = 'none';
     state.startedAt = performance.now();
-    resetMyPlayer();
-    generatePlatforms();
-    if (state.conn && state.conn.open) {
-      state.conn.send({ type: 'restart' });
-    }
+    resetMyPlayer(); generatePlatforms();
+    if (state.conn && state.conn.open) state.conn.send({ type:'restart' });
   });
 })();
 </script>
